@@ -1,0 +1,115 @@
+import { PropsWithChildren, ReactNode } from 'react';
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { palette, radii } from '@/components/budget/theme';
+import { formatMoney } from '@/domain/budget';
+
+export function AppScreen({ children, scroll = true }: PropsWithChildren<{ scroll?: boolean }>) {
+  return (
+    <SafeAreaView edges={['top']} style={styles.safe}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={styles.content}>{children}</View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+export function PageHeading({ eyebrow, title, trailing, backToHome = false, fontSizeOffset = 0 }: { eyebrow: string; title: string; trailing?: ReactNode; backToHome?: boolean; fontSizeOffset?: number }) {
+  return (
+    <View style={styles.heading}>
+      {backToHome ? <HomeButton /> : null}
+      <View style={styles.headingCopy}>
+        <Text style={[styles.eyebrow, { fontSize: 10 + fontSizeOffset }]}>{eyebrow.toUpperCase()}</Text>
+        <Text style={[styles.title, { fontSize: 28 + fontSizeOffset, lineHeight: 34 + fontSizeOffset }]}>{title}</Text>
+      </View>
+      {trailing}
+    </View>
+  );
+}
+
+export function HomeButton() {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to home" onPress={() => router.push('/')} style={styles.homeButton}>
+      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={palette.ink} size={17} />
+    </Pressable>
+  );
+}
+
+export function Surface({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  return <View style={[styles.surface, style]}>{children}</View>;
+}
+
+export function SectionTitle({ title, detail }: { title: string; detail?: string }) {
+  return (
+    <View style={styles.sectionTitle}>
+      <Text style={styles.sectionText}>{title}</Text>
+      {detail ? <Text style={styles.sectionDetail}>{detail}</Text> : null}
+    </View>
+  );
+}
+
+export function TypeTag({ label, tone = 'green' }: { label: string; tone?: 'green' | 'coral' | 'gold' }) {
+  const tones = {
+    green: [palette.greenWash, palette.green],
+    coral: [palette.coralWash, palette.coral],
+    gold: [palette.goldWash, palette.gold],
+  } as const;
+  return <Text style={[styles.typeTag, { backgroundColor: tones[tone][0], color: tones[tone][1] }]}>{label}</Text>;
+}
+
+export function Money({ amount, currency = 'USD', locale = 'en-US', style, signed = false }: {
+  amount: number;
+  currency?: string;
+  locale?: string;
+  style?: StyleProp<TextStyle>;
+  signed?: boolean;
+}) {
+  const positive = amount >= 0;
+  const value = formatMoney(Math.abs(amount), currency, locale);
+  return <Text style={[styles.money, style]}>{signed ? `${positive ? '+' : '-'}${value}` : formatMoney(amount, currency, locale)}</Text>;
+}
+
+export function Field({ label, inputStyle, ...props }: TextInputProps & { label: string; inputStyle?: StyleProp<TextStyle> }) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <TextInput
+        accessibilityLabel={props.accessibilityLabel ?? label}
+        placeholderTextColor={palette.muted}
+        style={[styles.input, inputStyle]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+export function Rule() {
+  return <View style={styles.rule} />;
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: palette.canvas },
+  content: { paddingHorizontal: 19, paddingTop: 15, paddingBottom: 30, gap: 12 },
+  heading: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  headingCopy: { flex: 1},
+  homeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.greenWash, borderRadius: 18 },
+  eyebrow: { color: palette.green, fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
+  title: { color: palette.ink, fontSize: 28, lineHeight: 34, fontWeight: '700' },
+  surface: { backgroundColor: palette.surface, borderRadius: radii.medium, padding: 16, borderWidth: 1, borderColor: palette.line },
+  sectionTitle: { minHeight: 24, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  sectionText: { color: palette.ink, fontSize: 16, fontWeight: '700' },
+  sectionDetail: { color: palette.muted, fontSize: 12 },
+  typeTag: { overflow: 'hidden', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 10, fontWeight: '700' },
+  money: { color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  field: { gap: 7 },
+  fieldLabel: { color: palette.muted, fontSize: 12, fontWeight: '600' },
+  input: { minHeight: 46, backgroundColor: '#FAFBF8', borderColor: palette.line, borderWidth: 1, borderRadius: radii.small, paddingHorizontal: 12, color: palette.ink, fontSize: 15 },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: palette.line },
+});
