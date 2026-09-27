@@ -27,21 +27,21 @@ const typeIcons = {
   other_income: { ios: 'arrow.down.left.circle', android: 'south_west', web: 'south_west' },
 } as const satisfies Record<ItemType, { ios: string; android: string; web: string }>;
 
-const typeIconTints = {
-  subscription: palette.green,
-  utility: '#D84A44',
-  credit_card: palette.dark,
-  personal_loan: palette.greenAccent,
-  auto_loan: palette.ink,
-  home_loan: palette.green,
-  insurance: palette.greenAccent,
-  other_bill: palette.muted,
-  groceries: palette.green,
-  fuel: '#B88735',
-  discretionary: '#B88735',
-  other_expense: palette.coral,
-  paycheck: palette.green,
-  other_income: palette.greenAccent,
+const typeIconBackgrounds = {
+  subscription: '#E6EFF2',
+  utility: palette.coralWash,
+  credit_card: '#E8EEF3',
+  personal_loan: '#E9F0E6',
+  auto_loan: palette.greenWash,
+  home_loan: '#E4EFEA',
+  insurance: '#EEF1E3',
+  other_bill: '#EEF0ED',
+  groceries: '#EAF2DF',
+  fuel: '#F4EFDF',
+  discretionary: '#F0EAE4',
+  other_expense: palette.coralWash,
+  paycheck: '#E3F0E5',
+  other_income: '#E4EFF0',
 } as const satisfies Record<ItemType, string>;
 
 type SymbolName = ComponentProps<typeof SymbolView>['name'];
@@ -205,8 +205,8 @@ export default function HomeScreen() {
           const overdue = date < account.asOfDate;
           return (
             <Pressable key={occurrence.id} onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id, occurrence: occurrence.id } })} style={styles.upcomingRow}>
-              <View style={[styles.upcomingIcon, { backgroundColor: item.type === 'utility' ? palette.coralWash : palette.greenWash }]}>
-                <SymbolView name={typeIcons[item.type]} tintColor={typeIconTints[item.type]} size={19} />
+              <View style={[styles.upcomingIcon, { backgroundColor: typeIconBackgrounds[item.type] }]}>
+                <SymbolView name={typeIcons[item.type]} tintColor={palette.ink} size={19} />
               </View>
               <View style={styles.upcomingCopy}>
                 <View style={styles.upcomingTitleRow}>
