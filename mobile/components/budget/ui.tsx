@@ -26,7 +26,7 @@ export function PageHeading({ eyebrow, title, trailing, backToHome = false, font
     <View style={styles.heading}>
       {backToHome ? <HomeButton /> : null}
       <View style={styles.headingCopy}>
-        <Text style={[styles.eyebrow, { fontSize: 10 + fontSizeOffset }]}>{eyebrow.toUpperCase()}</Text>
+        <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
         <Text style={[styles.title, { color: titleColor, fontSize: 28 + fontSizeOffset, lineHeight: 34 + fontSizeOffset }]}>{title}</Text>
       </View>
       {trailing}

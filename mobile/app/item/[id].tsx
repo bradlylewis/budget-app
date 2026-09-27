@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import regularSymbolWeight from 'expo-symbols/androidWeights/regular';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -393,7 +394,7 @@ function NewPlanForm({
   onSave,
 }: NewPlanFormProps) {
   const [expandedPicker, setExpandedPicker] = useState<'category' | 'reminder' | 'frequency' | 'date' | null>(null);
-  const [showDebtDetails, setShowDebtDetails] = useState(false);
+  const [showDebtDetails, setShowDebtDetails] = useState(true);
   const [calendarMonthOffset, setCalendarMonthOffset] = useState(0);
   const calendarAnchor = new Date(`${isValidDate(startDate) ? startDate : todayString()}T12:00:00`);
   const calendarMonth = new Date(calendarAnchor.getFullYear(), calendarAnchor.getMonth() + calendarMonthOffset, 1);
@@ -440,7 +441,7 @@ function NewPlanForm({
                 onPress={() => chooseFamily(option.key)}
                 style={[styles.planFamilyTile, selected && styles.planFamilyTileSelected]}
               >
-                <SymbolView name={option.icon} tintColor={selected ? '#FFFFFF' : palette.ink} size={21} />
+                <SymbolView name={option.icon} tintColor={selected ? '#FFFFFF' : '#000000'} size={25} weight={{ ios: 'regular', android: regularSymbolWeight }} />
                 <Text numberOfLines={1} style={[styles.planFamilyLabel, selected && styles.planFamilyLabelSelected]}>{option.label}</Text>
               </Pressable>
             );
@@ -618,7 +619,7 @@ function NewPlanForm({
 
       {formError ? <Text style={styles.formError}>{formError}</Text> : null}
       <Pressable accessibilityRole="button" onPress={onSave} style={styles.newSaveButton}>
-        <Text style={styles.saveText}>Save plan</Text>
+        <Text style={styles.newSaveText}>Save plan</Text>
       </Pressable>
     </View>
   );
@@ -628,7 +629,7 @@ function PlanInput({ icon, trailingIcon, style, ...props }: React.ComponentProps
   return (
     <View style={[styles.planInput, props.multiline && styles.planInputMultiline]}>
       <View style={[styles.planInputIcon, props.multiline && styles.planInputIconMultiline]}>
-        <SymbolView name={icon} tintColor={palette.ink} size={19} />
+        <SymbolView name={icon} tintColor="#000000" size={19} />
       </View>
       <TextInput
         {...props}
@@ -649,7 +650,7 @@ function PickerButton({ label, icon, expanded, onPress }: { label: string; icon:
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onPress} style={styles.pickerButton}>
       <View style={styles.planInputIcon}>
-        <SymbolView name={icon} tintColor={palette.ink} size={19} />
+        <SymbolView name={icon} tintColor="#000000" size={19} />
       </View>
       <Text numberOfLines={1} style={styles.pickerLabel}>{label}</Text>
       <SymbolView name={{ ios: expanded ? 'chevron.up' : 'chevron.down', android: expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down', web: expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }} tintColor={palette.muted} size={18} />
@@ -671,9 +672,9 @@ const styles = StyleSheet.create({
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderRadius: 8, borderWidth: 1, borderColor: palette.line },
   newBackButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.greenWash, borderWidth: 0 },
   headerCopy: { flex: 1, minWidth: 0, gap: 3 },
-  eyebrow: { color: palette.green, fontSize: 9, fontWeight: '700', letterSpacing: 1 },
+  eyebrow: { color: palette.green, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
   title: { color: palette.ink, fontSize: 20, fontWeight: '700' },
-  newTitle: { fontSize: 28, lineHeight: 34 },
+  newTitle: { color: '#000000', fontSize: 28, lineHeight: 34 },
   headerSubtitle: { color: palette.muted, fontSize: 14 },
   editButton: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: palette.green, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 7 },
   editButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
@@ -687,13 +688,13 @@ const styles = StyleSheet.create({
   optionalLabel: { color: palette.muted, fontSize: 13, fontWeight: '400' },
   planFamilyGrid: { flexDirection: 'row', gap: 6 },
   planFamilyTile: { flex: 1, minWidth: 0, height: 64, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FAFCFA' },
-  planFamilyTileSelected: { backgroundColor: palette.dark, borderColor: palette.dark },
-  planFamilyLabel: { color: palette.muted, fontSize: 10, textAlign: 'center' },
+  planFamilyTileSelected: { backgroundColor: palette.green, borderColor: palette.green },
+  planFamilyLabel: { color: palette.muted, fontSize: 11, textAlign: 'center' },
   planFamilyLabelSelected: { color: '#FFFFFF' },
   planInput: { minHeight: 43, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FFFFFF' },
   planInputMultiline: { minHeight: 66, alignItems: 'stretch' },
-  planInputIcon: { width: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F7F1' },
-  planInputIconMultiline: { minHeight: 64, justifyContent: 'flex-start', paddingTop: 12 },
+  planInputIcon: { width: 40, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F7F1' },
+  planInputIconMultiline: { justifyContent: 'flex-start', paddingTop: 12 },
   planInputText: { flex: 1, minWidth: 0, minHeight: 41, paddingHorizontal: 10, paddingVertical: 9, color: palette.ink, fontSize: 14 },
   planInputTrailing: { width: 34, alignItems: 'center', justifyContent: 'center' },
   planNotesText: { minHeight: 64, textAlignVertical: 'top' },
@@ -720,6 +721,7 @@ const styles = StyleSheet.create({
   notesCount: { alignSelf: 'flex-end', marginTop: -7, color: palette.muted, fontSize: 10 },
   notesEditInput: { minHeight: 72, textAlignVertical: 'top', paddingTop: 10 },
   newSaveButton: { minHeight: 50, alignItems: 'center', justifyContent: 'center', marginTop: 1, backgroundColor: palette.green, borderRadius: 25 },
+  newSaveText: { color: '#FFFFFF', fontSize: 18, fontWeight: '500' },
   field: { gap: 7 },
   fieldLabel: { color: palette.muted, fontSize: 12, fontWeight: '600' },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
