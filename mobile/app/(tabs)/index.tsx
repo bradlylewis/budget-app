@@ -120,6 +120,7 @@ export default function HomeScreen() {
           eyebrow="Pace · Money plan"
           title={greeting()}
           fontSizeOffset={1}
+          titleColor="#000000"
           trailing={
             <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={() => router.push('/settings')} style={styles.profileButton}>
               <Text style={styles.profileInitial}>B</Text>
@@ -246,7 +247,7 @@ export default function HomeScreen() {
       </Surface>
 
       <View style={styles.quickActionsSection}>
-        <Text style={styles.cardTitle}>Quick actions</Text>
+        <Text style={styles.quickActionsTitle}>Quick actions</Text>
         <View style={styles.quickActions}>
           <QuickAction name={{ ios: 'pencil', android: 'edit', web: 'edit' }} label="Update balance" onPress={() => router.push('/forecast')} />
           <QuickAction name={{ ios: 'plus', android: 'add', web: 'add' }} label="Add plan" onPress={() => router.push({ pathname: '/item/[id]', params: { id: 'new' } })} />
@@ -275,27 +276,29 @@ function Metric({ label, amount, currency, locale, align = 'left' }: {
 
 function DebtRing({ creditCardDebt, personalLoanDebt }: { creditCardDebt: number; personalLoanDebt: number }) {
   const total = creditCardDebt + personalLoanDebt;
-  const radius = 25;
+  const size = 72;
+  const center = size / 2;
+  const radius = 27;
   const circumference = 2 * Math.PI * radius;
   const creditLength = total > 0 ? creditCardDebt / total * circumference : 0;
   const loanLength = total > 0 ? personalLoanDebt / total * circumference : 0;
 
   return (
-    <Svg width={58} height={58} viewBox="0 0 58 58" accessibilityLabel="Debt composition">
-      <Circle cx="29" cy="29" r={radius} fill="none" stroke={palette.greenWash} strokeWidth={8} />
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} accessibilityLabel="Debt composition">
+      <Circle cx={center} cy={center} r={radius} fill="none" stroke={palette.greenWash} strokeWidth={14} />
       {creditLength > 0 ? (
         <Circle
-          cx="29" cy="29" r={radius} fill="none" stroke={palette.dark} strokeWidth={8}
+          cx={center} cy={center} r={radius} fill="none" stroke={palette.dark} strokeWidth={14}
           strokeDasharray={`${creditLength} ${circumference - creditLength}`}
-          transform="rotate(-90 29 29)"
+          transform={`rotate(-90 ${center} ${center})`}
         />
       ) : null}
       {loanLength > 0 ? (
         <Circle
-          cx="29" cy="29" r={radius} fill="none" stroke={palette.paleGreen} strokeWidth={8}
+          cx={center} cy={center} r={radius} fill="none" stroke={palette.paleGreen} strokeWidth={14}
           strokeDasharray={`${loanLength} ${circumference - loanLength}`}
           strokeDashoffset={-creditLength}
-          transform="rotate(-90 29 29)"
+          transform={`rotate(-90 ${center} ${center})`}
         />
       ) : null}
     </Svg>
@@ -314,7 +317,7 @@ function DebtBreakdown({ label, amount, currency, locale, secondary = false }: {
       <View style={[styles.debtDot, secondary && styles.debtDotSecondary]} />
       <View style={styles.debtBreakdownCopy}>
         <Text numberOfLines={1} style={styles.debtName}>{label}</Text>
-        <Text style={styles.debtDetail}>{formatMoney(amount, currency, locale)}</Text>
+        <Text style={styles.debtAmount}>{formatMoney(amount, currency, locale)}</Text>
       </View>
     </View>
   );
@@ -335,8 +338,8 @@ const styles = StyleSheet.create({
   loading: { color: palette.muted, paddingTop: 30 },
   profileButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: palette.greenWash },
   profileInitial: { color: palette.ink, fontSize: 18, fontWeight: '700' },
-  headerGroup: { gap: 3 },
-  subtitle: { color: palette.muted, fontSize: 14 },
+  headerGroup: { gap: 0 },
+  subtitle: { color: '#000000', fontSize: 15 },
   pressed: { opacity: 0.82 },
   summaryCard: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: palette.dark, borderColor: palette.dark, borderRadius: 10, paddingVertical: 15, paddingHorizontal: 14 },
   balanceHalf: { flex: 1, justifyContent: 'center', gap: 5 },
@@ -353,6 +356,7 @@ const styles = StyleSheet.create({
   outlookCard: { gap: 12, borderColor: 'rgba(212, 228, 218, 0.6)', borderRadius: 10, borderTopLeftRadius: 10, borderBottomLeftRadius: 10, borderTopRightRadius: 10, borderBottomRightRadius: 10, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 14 },
   sectionHeading: { minHeight: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardTitle: { color: palette.ink, fontSize: 17, fontWeight: '700' },
+  quickActionsTitle: { color: '#000000', fontSize: 17, fontWeight: '700' },
   sectionCardTitle: { color: '#000000', fontSize: 17, fontWeight: '700' },
   inlineLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   inlineLinkText: { color: palette.muted, fontSize: 12 },
@@ -381,6 +385,7 @@ const styles = StyleSheet.create({
   debtTotalBlock: { flex: 1 },
   debtTotal: { color: '#000000', fontSize: 25, lineHeight: 31, fontWeight: '700', fontVariant: ['tabular-nums'] },
   debtDetail: { color: palette.muted, fontSize: 11 },
+  debtAmount: { color: '#000000', fontSize: 11 },
   debtBreakdown: { flex: 1, gap: 8 },
   debtBreakdownRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   debtDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.green },

@@ -21,13 +21,13 @@ export function AppScreen({ children, scroll = true }: PropsWithChildren<{ scrol
   );
 }
 
-export function PageHeading({ eyebrow, title, trailing, backToHome = false, fontSizeOffset = 0 }: { eyebrow: string; title: string; trailing?: ReactNode; backToHome?: boolean; fontSizeOffset?: number }) {
+export function PageHeading({ eyebrow, title, trailing, backToHome = false, fontSizeOffset = 0, titleColor = palette.ink }: { eyebrow: string; title: string; trailing?: ReactNode; backToHome?: boolean; fontSizeOffset?: number; titleColor?: string }) {
   return (
     <View style={styles.heading}>
       {backToHome ? <HomeButton /> : null}
       <View style={styles.headingCopy}>
         <Text style={[styles.eyebrow, { fontSize: 10 + fontSizeOffset }]}>{eyebrow.toUpperCase()}</Text>
-        <Text style={[styles.title, { fontSize: 28 + fontSizeOffset, lineHeight: 34 + fontSizeOffset }]}>{title}</Text>
+        <Text style={[styles.title, { color: titleColor, fontSize: 28 + fontSizeOffset, lineHeight: 34 + fontSizeOffset }]}>{title}</Text>
       </View>
       {trailing}
     </View>

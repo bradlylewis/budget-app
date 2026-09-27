@@ -38,6 +38,7 @@ export interface FinancialItem {
   startDate: string;
   recurrence: RecurrenceRule;
   notes?: string;
+  reminderDaysBefore?: number;
   debt?: DebtDetails;
   isActive: boolean;
 }

@@ -97,6 +97,7 @@ CREATE TABLE financial_item (
     starts_on date NOT NULL,
     ends_on date,
     notes text,
+    reminder_days_before smallint CHECK (reminder_days_before BETWEEN 0 AND 365),
     archived_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),

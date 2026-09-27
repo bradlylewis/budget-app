@@ -1,11 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppScreen, Field, Surface, TypeTag } from '@/components/budget/ui';
 import { palette, radii } from '@/components/budget/theme';
-import { FinancialItem, formatMoney, formatShortDate, ITEM_LABELS, ItemType, RecurrenceRule } from '@/domain/budget';
+import { FinancialItem, formatMoney, formatShortDate, ITEM_GROUPS, ITEM_LABELS, ItemType, RecurrenceRule } from '@/domain/budget';
 import { useBudget } from '@/providers/BudgetProvider';
 
 const itemTypes: ItemType[] = [
@@ -14,10 +14,40 @@ const itemTypes: ItemType[] = [
 ];
 const frequencies = ['monthly', 'weekly', 'twice_monthly', 'once'] as const;
 type Frequency = (typeof frequencies)[number];
+type PlanFamily = 'loanCredit' | 'subscription' | 'utility' | 'expense' | 'income';
+type SymbolName = import('react').ComponentProps<typeof SymbolView>['name'];
+
+const familyTypes: Record<PlanFamily, ItemType[]> = {
+  loanCredit: ['credit_card', 'personal_loan', 'auto_loan', 'home_loan'],
+  subscription: ['subscription'],
+  utility: ['utility'],
+  expense: ['groceries', 'fuel', 'discretionary', 'other_expense', 'insurance', 'other_bill'],
+  income: ['paycheck', 'other_income'],
+};
+
+const planFamilies: { key: PlanFamily; label: string; icon: SymbolName }[] = [
+  { key: 'loanCredit', label: 'Loan / Credit', icon: { ios: 'creditcard', android: 'credit_card', web: 'credit_card' } },
+  { key: 'subscription', label: 'Subscription', icon: { ios: 'tv', android: 'live_tv', web: 'live_tv' } },
+  { key: 'utility', label: 'Utility', icon: { ios: 'house', android: 'home', web: 'home' } },
+  { key: 'expense', label: 'Expense', icon: { ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' } },
+  { key: 'income', label: 'Income', icon: { ios: 'arrow.down.left', android: 'south_west', web: 'south_west' } },
+];
+
+function familyForType(type: ItemType): PlanFamily {
+  if (ITEM_GROUPS[type] === 'income') return 'income';
+  if (['credit_card', 'personal_loan', 'auto_loan', 'home_loan'].includes(type)) return 'loanCredit';
+  if (type === 'subscription') return 'subscription';
+  if (type === 'utility') return 'utility';
+  return 'expense';
+}
 
 function todayString() {
   const today = new Date();
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+}
+
+function dateString(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 function getFrequency(rule: RecurrenceRule): Frequency {
@@ -59,7 +89,7 @@ export default function ItemDetailScreen() {
   const occurrenceId = Array.isArray(params.occurrence) ? params.occurrence[0] : params.occurrence;
   const requestedType = Array.isArray(params.type) ? params.type[0] : params.type;
   const isNew = id === 'new';
-  const initialType = requestedType && itemTypes.includes(requestedType) ? requestedType : 'other_bill';
+  const initialType = requestedType && itemTypes.includes(requestedType) ? requestedType : 'credit_card';
   const { state, saveItem, updateOccurrence, cancelOccurrence } = useBudget();
   const item = state?.items.find((entry) => entry.id === id);
   const occurrence = state?.occurrences.find((entry) => entry.id === occurrenceId);
@@ -67,9 +97,12 @@ export default function ItemDetailScreen() {
   const [isEditing, setIsEditing] = useState(isNew);
   const [name, setName] = useState('');
   const [type, setType] = useState<ItemType>(isNew ? initialType : 'other_bill');
+  const [hasSelectedCategory, setHasSelectedCategory] = useState(Boolean(requestedType && itemTypes.includes(requestedType)));
   const [amount, setAmount] = useState('');
-  const [startDate, setStartDate] = useState(todayString());
+  const [startDate, setStartDate] = useState(isNew ? '' : todayString());
   const [frequency, setFrequency] = useState<Frequency>('monthly');
+  const [notes, setNotes] = useState('');
+  const [reminderDaysBefore, setReminderDaysBefore] = useState<number | undefined>(3);
   const [balance, setBalance] = useState('');
   const [apr, setApr] = useState('');
   const [creditLimit, setCreditLimit] = useState('');
@@ -92,6 +125,9 @@ export default function ItemDetailScreen() {
       setBalance(item.debt?.currentBalance == null ? '' : String(item.debt.currentBalance));
       setApr(item.debt?.aprPercent == null ? '' : String(item.debt.aprPercent));
       setCreditLimit(item.debt?.creditLimit == null ? '' : String(item.debt.creditLimit));
+      setNotes(item.notes ?? '');
+      setReminderDaysBefore(item.reminderDaysBefore);
+      setHasSelectedCategory(true);
     }
     if (occurrence) {
       setStartDate(occurrence.effectiveDate ?? occurrence.scheduledDate);
@@ -103,8 +139,10 @@ export default function ItemDetailScreen() {
 
   const save = async () => {
     const parsedAmount = parseOptional(amount);
-    if (!name.trim() || parsedAmount == null || parsedAmount < 0 || !isValidDate(startDate)) {
-      setFormError('Enter a name, a non-negative amount, and a valid date.');
+    if (!name.trim() || parsedAmount == null || parsedAmount < 0 || !isValidDate(startDate) || (isNew && !hasSelectedCategory)) {
+      setFormError(isNew && !hasSelectedCategory
+        ? 'Choose a category, enter a name and amount, and select a valid due date.'
+        : 'Enter a name, a non-negative amount, and a valid date.');
       return;
     }
     setFormError(null);
@@ -121,6 +159,8 @@ export default function ItemDetailScreen() {
       currency: state.currency,
       startDate,
       recurrence: recurrenceFor(frequency, startDate),
+      notes: notes.trim() || undefined,
+      reminderDaysBefore,
       isActive: true,
       debt: debtType ? {
         currentBalance: parseOptional(balance),
@@ -141,12 +181,13 @@ export default function ItemDetailScreen() {
   return (
     <AppScreen>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={[styles.backButton, isNew && styles.newBackButton]}>
           <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={palette.ink} size={19} />
         </Pressable>
         <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>{isOccurrenceEdit ? 'THIS MONTH ONLY' : isNew ? 'NEW PLAN' : 'ITEM DETAILS'}</Text>
-          <Text numberOfLines={1} style={styles.title}>{pageTitle}</Text>
+          <Text style={styles.eyebrow}>{isOccurrenceEdit ? 'THIS MONTH ONLY' : isNew ? 'BILLS & PLANS' : 'ITEM DETAILS'}</Text>
+          <Text numberOfLines={1} style={[styles.title, isNew && styles.newTitle]}>{isNew ? 'New plan' : pageTitle}</Text>
+          {isNew ? <Text style={styles.headerSubtitle}>Add a bill, subscription or recurring expense.</Text> : null}
         </View>
         {!isEditing ? (
           <Pressable accessibilityRole="button" onPress={beginEdit} style={styles.editButton}>
@@ -156,7 +197,36 @@ export default function ItemDetailScreen() {
         ) : null}
       </View>
 
-      {isEditing ? (
+      {isEditing && isNew ? (
+        <NewPlanForm
+          initialType={initialType}
+          type={type}
+          onTypeChange={setType}
+          hasSelectedCategory={hasSelectedCategory}
+          onCategorySelected={setHasSelectedCategory}
+          name={name}
+          onNameChange={setName}
+          amount={amount}
+          onAmountChange={setAmount}
+          startDate={startDate}
+          onStartDateChange={setStartDate}
+          frequency={frequency}
+          onFrequencyChange={setFrequency}
+          notes={notes}
+          onNotesChange={setNotes}
+          reminderDaysBefore={reminderDaysBefore}
+          onReminderChange={setReminderDaysBefore}
+          debtType={debtType}
+          balance={balance}
+          onBalanceChange={setBalance}
+          apr={apr}
+          onAprChange={setApr}
+          creditLimit={creditLimit}
+          onCreditLimitChange={setCreditLimit}
+          formError={formError}
+          onSave={() => { void save(); }}
+        />
+      ) : isEditing ? (
         <View style={styles.form}>
           {isOccurrenceEdit ? (
             <Surface style={styles.scopeBanner}>
@@ -207,9 +277,10 @@ export default function ItemDetailScreen() {
               </View>
             </Surface>
           ) : null}
+          <Field label="Notes (optional)" value={notes} onChangeText={setNotes} multiline maxLength={200} inputStyle={styles.notesEditInput} />
           {formError ? <Text style={styles.formError}>{formError}</Text> : null}
           <Pressable accessibilityRole="button" onPress={save} style={styles.saveButton}>
-            <Text style={styles.saveText}>{isNew ? 'Create item' : 'Save changes'}</Text>
+            <Text style={styles.saveText}>Save changes</Text>
           </Pressable>
           {isOccurrenceEdit ? (
             isConfirmingDelete ? (
@@ -242,6 +313,7 @@ export default function ItemDetailScreen() {
           <Surface style={styles.detailCard}>
             <DetailLine label="Schedule" value={recurrenceSummary(item!.recurrence)} />
             <View style={styles.rule} />
+            {item!.reminderDaysBefore != null ? <><DetailLine label="Reminder" value={`${item!.reminderDaysBefore} days before`} /><View style={styles.rule} /></> : null}
             <DetailLine label="Starts" value={formatShortDate(item!.startDate, state.locale)} />
             {item!.debt?.currentBalance != null ? <><View style={styles.rule} /><DetailLine label="Current balance" value={formatMoney(item!.debt.currentBalance, item!.currency, state.locale)} /></> : null}
             {item!.debt?.aprPercent != null ? <><View style={styles.rule} /><DetailLine label="APR" value={`${item!.debt.aprPercent}%`} /></> : null}
@@ -263,16 +335,391 @@ function DetailLine({ label, value }: { label: string; value: string }) {
   );
 }
 
+type NewPlanFormProps = {
+  initialType: ItemType;
+  type: ItemType;
+  onTypeChange: (type: ItemType) => void;
+  hasSelectedCategory: boolean;
+  onCategorySelected: (selected: boolean) => void;
+  name: string;
+  onNameChange: (value: string) => void;
+  amount: string;
+  onAmountChange: (value: string) => void;
+  startDate: string;
+  onStartDateChange: (value: string) => void;
+  frequency: Frequency;
+  onFrequencyChange: (value: Frequency) => void;
+  notes: string;
+  onNotesChange: (value: string) => void;
+  reminderDaysBefore: number | undefined;
+  onReminderChange: (value: number | undefined) => void;
+  debtType: boolean;
+  balance: string;
+  onBalanceChange: (value: string) => void;
+  apr: string;
+  onAprChange: (value: string) => void;
+  creditLimit: string;
+  onCreditLimitChange: (value: string) => void;
+  formError: string | null;
+  onSave: () => void;
+};
+
+function NewPlanForm({
+  initialType,
+  type,
+  onTypeChange,
+  hasSelectedCategory,
+  onCategorySelected,
+  name,
+  onNameChange,
+  amount,
+  onAmountChange,
+  startDate,
+  onStartDateChange,
+  frequency,
+  onFrequencyChange,
+  notes,
+  onNotesChange,
+  reminderDaysBefore,
+  onReminderChange,
+  debtType,
+  balance,
+  onBalanceChange,
+  apr,
+  onAprChange,
+  creditLimit,
+  onCreditLimitChange,
+  formError,
+  onSave,
+}: NewPlanFormProps) {
+  const [expandedPicker, setExpandedPicker] = useState<'category' | 'reminder' | 'frequency' | 'date' | null>(null);
+  const [showDebtDetails, setShowDebtDetails] = useState(false);
+  const [calendarMonthOffset, setCalendarMonthOffset] = useState(0);
+  const calendarAnchor = new Date(`${isValidDate(startDate) ? startDate : todayString()}T12:00:00`);
+  const calendarMonth = new Date(calendarAnchor.getFullYear(), calendarAnchor.getMonth() + calendarMonthOffset, 1);
+  const calendarDays = Array.from(
+    { length: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() + new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate() },
+    (_, index) => index < calendarMonth.getDay() ? null : index - calendarMonth.getDay() + 1,
+  );
+  const calendarMonthLabel = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(calendarMonth);
+  const selectedDate = isValidDate(startDate) ? new Date(`${startDate}T12:00:00`) : null;
+  const family = familyForType(type);
+  const families = familyForType(initialType) === 'income' ? planFamilies : planFamilies.filter((option) => option.key !== 'income');
+  const categoryOptions = familyTypes[family];
+  const reminderOptions: { label: string; days: number | undefined }[] = [
+    { label: 'None', days: undefined },
+    { label: 'On due date', days: 0 },
+    { label: '1 day before', days: 1 },
+    { label: '3 days before', days: 3 },
+    { label: '1 week before', days: 7 },
+    { label: '2 weeks before', days: 14 },
+  ];
+  const reminderLabel = reminderOptions.find((option) => option.days === reminderDaysBefore)?.label ?? '3 days before';
+  const frequencyLabel = frequency === 'once' ? 'One time' : frequency === 'twice_monthly' ? 'Twice monthly' : frequency[0].toUpperCase() + frequency.slice(1);
+
+  const chooseFamily = (selectedFamily: PlanFamily) => {
+    const options = familyTypes[selectedFamily];
+    if (!options.includes(type)) {
+      onTypeChange(options[0]);
+      onCategorySelected(false);
+    }
+  };
+
+  return (
+    <View style={styles.newPlanForm}>
+      <Surface style={styles.formPanel}>
+        <Text style={styles.formSectionTitle}>Plan type</Text>
+        <View style={styles.planFamilyGrid}>
+          {families.map((option) => {
+            const selected = family === option.key;
+            return (
+              <Pressable
+                key={option.key}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => chooseFamily(option.key)}
+                style={[styles.planFamilyTile, selected && styles.planFamilyTileSelected]}
+              >
+                <SymbolView name={option.icon} tintColor={selected ? '#FFFFFF' : palette.ink} size={21} />
+                <Text numberOfLines={1} style={[styles.planFamilyLabel, selected && styles.planFamilyLabelSelected]}>{option.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Surface>
+
+      <Surface style={styles.formPanel}>
+        <Text style={styles.formSectionTitle}>Plan name</Text>
+        <PlanInput
+          accessibilityLabel="Plan name"
+          icon={{ ios: 'list.bullet', android: 'list', web: 'list' }}
+          value={name}
+          onChangeText={onNameChange}
+          placeholder="e.g. Auto loan, Netflix, Electric utility"
+          autoCapitalize="sentences"
+        />
+      </Surface>
+
+      <Surface style={[styles.formPanel, styles.detailsPanel]}>
+        <View style={styles.field}>
+          <Text style={styles.formSectionTitle}>Amount</Text>
+          <PlanInput
+            accessibilityLabel="Amount"
+            icon={{ ios: 'dollarsign', android: 'attach_money', web: 'attach_money' }}
+            value={amount}
+            onChangeText={onAmountChange}
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+          />
+        </View>
+
+        <View style={styles.pairedFields}>
+          <View style={[styles.field, styles.halfField]}>
+            <Text style={styles.formSectionTitle}>Due date</Text>
+            <PickerButton
+              icon={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+              label={selectedDate ? formatShortDate(startDate) : 'Select date'}
+              expanded={expandedPicker === 'date'}
+              onPress={() => { setCalendarMonthOffset(0); setExpandedPicker(expandedPicker === 'date' ? null : 'date'); }}
+            />
+          </View>
+          <View style={[styles.field, styles.halfField]}>
+            <Text style={styles.formSectionTitle}>Recurrence</Text>
+            <PickerButton
+              label={frequencyLabel}
+              icon={{ ios: 'arrow.triangle.2.circlepath', android: 'autorenew', web: 'autorenew' }}
+              expanded={expandedPicker === 'frequency'}
+              onPress={() => setExpandedPicker(expandedPicker === 'frequency' ? null : 'frequency')}
+            />
+          </View>
+        </View>
+        {expandedPicker === 'date' ? (
+          <View style={styles.calendar}>
+            <View style={styles.calendarHeader}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Previous month" onPress={() => setCalendarMonthOffset(calendarMonthOffset - 1)} style={styles.calendarArrow}>
+                <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={palette.ink} size={16} />
+              </Pressable>
+              <Text style={styles.calendarMonth}>{calendarMonthLabel}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Next month" onPress={() => setCalendarMonthOffset(calendarMonthOffset + 1)} style={styles.calendarArrow}>
+                <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={palette.ink} size={16} />
+              </Pressable>
+            </View>
+            <View style={styles.calendarGrid}>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => <Text key={`${day}-${index}`} style={styles.calendarWeekday}>{day}</Text>)}
+              {calendarDays.map((day, index) => {
+                if (day == null) return <View key={`blank-${index}`} style={styles.calendarDay} />;
+                const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+                const isSelected = Boolean(selectedDate && dateString(selectedDate) === dateString(date));
+                return (
+                  <Pressable
+                    key={dateString(date)}
+                    accessibilityRole="button"
+                    accessibilityLabel={new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(date)}
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => { onStartDateChange(dateString(date)); setExpandedPicker(null); }}
+                    style={[styles.calendarDay, isSelected && styles.calendarDaySelected]}
+                  >
+                    <Text style={[styles.calendarDayText, isSelected && styles.calendarDayTextSelected]}>{day}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+        {expandedPicker === 'frequency' ? (
+          <View style={styles.choiceList}>
+            {frequencies.map((option) => (
+              <ChoiceButton
+                key={option}
+                label={option === 'once' ? 'One time' : option === 'twice_monthly' ? 'Twice monthly' : option[0].toUpperCase() + option.slice(1)}
+                selected={frequency === option}
+                onPress={() => { onFrequencyChange(option); setExpandedPicker(null); }}
+              />
+            ))}
+          </View>
+        ) : null}
+
+        <View style={styles.field}>
+          <Text style={styles.formSectionTitle}>Category</Text>
+          <PickerButton
+            label={hasSelectedCategory ? ITEM_LABELS[type] : 'Select category'}
+            icon={{ ios: 'tag', android: 'sell', web: 'sell' }}
+            expanded={expandedPicker === 'category'}
+            onPress={() => setExpandedPicker(expandedPicker === 'category' ? null : 'category')}
+          />
+          {expandedPicker === 'category' ? (
+            <View style={styles.choiceList}>
+              {categoryOptions.map((option) => (
+                <ChoiceButton key={option} label={ITEM_LABELS[option]} selected={hasSelectedCategory && type === option} onPress={() => { onTypeChange(option); onCategorySelected(true); setExpandedPicker(null); }} />
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.formSectionTitle}>Reminder <Text style={styles.optionalLabel}>(optional)</Text></Text>
+          <PickerButton
+            label={reminderLabel}
+            icon={{ ios: 'bell', android: 'notifications_none', web: 'notifications_none' }}
+            expanded={expandedPicker === 'reminder'}
+            onPress={() => setExpandedPicker(expandedPicker === 'reminder' ? null : 'reminder')}
+          />
+          {expandedPicker === 'reminder' ? (
+            <View style={styles.choiceList}>
+              {reminderOptions.map((option) => (
+                <ChoiceButton key={option.label} label={option.label} selected={reminderDaysBefore === option.days} onPress={() => { onReminderChange(option.days); setExpandedPicker(null); }} />
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.formSectionTitle}>Notes <Text style={styles.optionalLabel}>(optional)</Text></Text>
+          <PlanInput
+            accessibilityLabel="Notes"
+            icon={{ ios: 'note.text', android: 'sticky_note_2', web: 'sticky_note_2' }}
+            value={notes}
+            onChangeText={onNotesChange}
+            placeholder="Add any notes about this plan..."
+            multiline
+            maxLength={200}
+            style={styles.notesInput}
+          />
+          <Text style={styles.notesCount}>{notes.length}/200</Text>
+        </View>
+      </Surface>
+
+      {debtType ? (
+        <Surface style={[styles.formPanel, styles.debtDetailsPanel]}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showDebtDetails }} onPress={() => setShowDebtDetails(!showDebtDetails)} style={styles.debtDetailsToggle}>
+            <Text style={styles.formSectionTitle}>Debt details <Text style={styles.optionalLabel}>(optional)</Text></Text>
+            <SymbolView name={{ ios: showDebtDetails ? 'chevron.up' : 'chevron.down', android: showDebtDetails ? 'keyboard_arrow_up' : 'keyboard_arrow_down', web: showDebtDetails ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }} tintColor={palette.muted} size={18} />
+          </Pressable>
+          {showDebtDetails ? <>
+          <View style={styles.field}>
+            <Text style={styles.fieldLabel}>Current balance</Text>
+            <PlanInput accessibilityLabel="Current balance" icon={{ ios: 'dollarsign', android: 'attach_money', web: 'attach_money' }} value={balance} onChangeText={onBalanceChange} placeholder="0.00" keyboardType="decimal-pad" />
+          </View>
+          <View style={styles.pairedFields}>
+            <View style={[styles.field, styles.halfField]}>
+              <Text style={styles.fieldLabel}>APR %</Text>
+              <PlanInput accessibilityLabel="APR" icon={{ ios: 'percent', android: 'percent', web: 'percent' }} value={apr} onChangeText={onAprChange} placeholder="0.00" keyboardType="decimal-pad" />
+            </View>
+            {type === 'credit_card' ? (
+              <View style={[styles.field, styles.halfField]}>
+                <Text style={styles.fieldLabel}>Credit limit</Text>
+                <PlanInput accessibilityLabel="Credit limit" icon={{ ios: 'creditcard', android: 'credit_card', web: 'credit_card' }} value={creditLimit} onChangeText={onCreditLimitChange} placeholder="0.00" keyboardType="decimal-pad" />
+              </View>
+            ) : null}
+          </View>
+          </> : null}
+        </Surface>
+      ) : null}
+
+      {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+      <Pressable accessibilityRole="button" onPress={onSave} style={styles.newSaveButton}>
+        <Text style={styles.saveText}>Save plan</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function PlanInput({ icon, trailingIcon, style, ...props }: React.ComponentProps<typeof TextInput> & { icon: SymbolName; trailingIcon?: SymbolName }) {
+  return (
+    <View style={[styles.planInput, props.multiline && styles.planInputMultiline]}>
+      <View style={[styles.planInputIcon, props.multiline && styles.planInputIconMultiline]}>
+        <SymbolView name={icon} tintColor={palette.ink} size={19} />
+      </View>
+      <TextInput
+        {...props}
+        accessibilityLabel={props.accessibilityLabel}
+        placeholderTextColor="#768980"
+        style={[styles.planInputText, props.multiline && styles.planNotesText, style]}
+      />
+      {trailingIcon ? (
+        <View style={styles.planInputTrailing}>
+          <SymbolView name={trailingIcon} tintColor={palette.muted} size={18} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function PickerButton({ label, icon, expanded, onPress }: { label: string; icon: SymbolName; expanded: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onPress} style={styles.pickerButton}>
+      <View style={styles.planInputIcon}>
+        <SymbolView name={icon} tintColor={palette.ink} size={19} />
+      </View>
+      <Text numberOfLines={1} style={styles.pickerLabel}>{label}</Text>
+      <SymbolView name={{ ios: expanded ? 'chevron.up' : 'chevron.down', android: expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down', web: expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }} tintColor={palette.muted} size={18} />
+    </Pressable>
+  );
+}
+
+function ChoiceButton({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[styles.choiceButton, selected && styles.choiceButtonSelected]}>
+      <Text style={[styles.choiceLabel, selected && styles.choiceLabelSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   muted: { color: palette.muted, paddingTop: 30 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 54 },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderRadius: 8, borderWidth: 1, borderColor: palette.line },
+  newBackButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.greenWash, borderWidth: 0 },
   headerCopy: { flex: 1, minWidth: 0, gap: 3 },
   eyebrow: { color: palette.green, fontSize: 9, fontWeight: '700', letterSpacing: 1 },
   title: { color: palette.ink, fontSize: 20, fontWeight: '700' },
+  newTitle: { fontSize: 28, lineHeight: 34 },
+  headerSubtitle: { color: palette.muted, fontSize: 14 },
   editButton: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: palette.green, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 7 },
   editButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   form: { gap: 16 },
+  newPlanForm: { gap: 10, paddingBottom: 2 },
+  formPanel: { padding: 12, borderRadius: 10, gap: 10 },
+  detailsPanel: { gap: 13 },
+  debtDetailsPanel: { gap: 12 },
+  debtDetailsToggle: { minHeight: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  formSectionTitle: { color: palette.ink, fontSize: 14, fontWeight: '700' },
+  optionalLabel: { color: palette.muted, fontSize: 13, fontWeight: '400' },
+  planFamilyGrid: { flexDirection: 'row', gap: 6 },
+  planFamilyTile: { flex: 1, minWidth: 0, height: 64, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FAFCFA' },
+  planFamilyTileSelected: { backgroundColor: palette.dark, borderColor: palette.dark },
+  planFamilyLabel: { color: palette.muted, fontSize: 10, textAlign: 'center' },
+  planFamilyLabelSelected: { color: '#FFFFFF' },
+  planInput: { minHeight: 43, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden', borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  planInputMultiline: { minHeight: 66, alignItems: 'stretch' },
+  planInputIcon: { width: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F7F1' },
+  planInputIconMultiline: { minHeight: 64, justifyContent: 'flex-start', paddingTop: 12 },
+  planInputText: { flex: 1, minWidth: 0, minHeight: 41, paddingHorizontal: 10, paddingVertical: 9, color: palette.ink, fontSize: 14 },
+  planInputTrailing: { width: 34, alignItems: 'center', justifyContent: 'center' },
+  planNotesText: { minHeight: 64, textAlignVertical: 'top' },
+  notesInput: { paddingTop: 10 },
+  pairedFields: { flexDirection: 'row', gap: 10 },
+  halfField: { flex: 1, minWidth: 0 },
+  pickerButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  pickerLabel: { flex: 1, minWidth: 0, color: palette.muted, fontSize: 14, paddingHorizontal: 9 },
+  calendar: { padding: 10, gap: 8, borderWidth: 1, borderColor: palette.line, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  calendarHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  calendarArrow: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: '#F1F7F1' },
+  calendarMonth: { color: palette.ink, fontSize: 13, fontWeight: '700' },
+  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  calendarWeekday: { width: '14.2857%', paddingVertical: 5, color: palette.muted, fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  calendarDay: { width: '14.2857%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 18 },
+  calendarDaySelected: { backgroundColor: palette.dark },
+  calendarDayText: { color: palette.ink, fontSize: 12 },
+  calendarDayTextSelected: { color: '#FFFFFF', fontWeight: '700' },
+  choiceList: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  choiceButton: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: palette.line, borderRadius: 7, backgroundColor: '#FFFFFF' },
+  choiceButtonSelected: { backgroundColor: palette.greenWash, borderColor: palette.green },
+  choiceLabel: { color: palette.muted, fontSize: 12 },
+  choiceLabelSelected: { color: palette.ink, fontWeight: '700' },
+  notesCount: { alignSelf: 'flex-end', marginTop: -7, color: palette.muted, fontSize: 10 },
+  notesEditInput: { minHeight: 72, textAlignVertical: 'top', paddingTop: 10 },
+  newSaveButton: { minHeight: 50, alignItems: 'center', justifyContent: 'center', marginTop: 1, backgroundColor: palette.green, borderRadius: 25 },
   field: { gap: 7 },
   fieldLabel: { color: palette.muted, fontSize: 12, fontWeight: '600' },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
