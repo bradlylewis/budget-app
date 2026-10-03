@@ -74,9 +74,9 @@ export default function BillsScreen() {
   return (
     <AppScreen>
       <PageHeading
-        eyebrow="Pace · Money plan"
         title="Bills & plans"
         backToHome
+        centered
         trailing={
           <Pressable
             accessibilityRole="button"

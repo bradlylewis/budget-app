@@ -60,9 +60,12 @@ export default function ForecastScreen() {
   return (
     <AppScreen>
       <View style={styles.pageHeader}>
-        <View style={styles.pageHeaderTop}>
-          <Text style={styles.pageEyebrow}>MONTHLY FORECAST</Text>
-          <HomeButton />
+        <View style={styles.pageTitleRow}>
+          <View style={styles.pageBackButton}><HomeButton /></View>
+          <Text style={styles.pageTitle}>Monthly forecast</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={() => router.push('/settings')} style={styles.profileButton}>
+            <Text style={styles.profileInitial}>B</Text>
+          </Pressable>
         </View>
         <View style={styles.monthSwitch}>
           <Pressable
@@ -181,9 +184,12 @@ export default function ForecastScreen() {
 
 const styles = StyleSheet.create({
   loading: { color: palette.muted, paddingTop: 30 },
-  pageHeader: { height: 62, paddingTop: 5, gap: 1 },
-  pageHeaderTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pageEyebrow: { color: palette.green, fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
+  pageHeader: { height: 86, gap: 2 },
+  pageTitleRow: { height: 42, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  pageBackButton: { position: 'absolute', top: 0, bottom: 0, left: 0, justifyContent: 'center' },
+  profileButton: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: palette.greenWash },
+  profileInitial: { color: palette.ink, fontSize: 18, fontWeight: '700' },
+  pageTitle: { color: '#000000', fontSize: 24, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
   balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   balanceLabel: { flex: 1, color: palette.ink, fontSize: 13, fontWeight: '600' },
   balanceValueGroup: { flex: 1.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 7 },
@@ -191,10 +197,10 @@ const styles = StyleSheet.create({
   balanceInput: { flex: 1, minWidth: 80, color: palette.ink, fontSize: 20, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'right', paddingVertical: 0 },
   balanceCurrency: { color: palette.muted, fontSize: 10, fontWeight: '600' },
   editBalanceButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
-  monthSwitch: { height: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  monthSwitch: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 42 },
   monthArrow: { width: 36, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.greenWash, borderRadius: radii.small },
   monthArrowDisabled: { opacity: 0.35 },
-  monthNavLabel: { flex: 1, color: palette.ink, fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  monthNavLabel: { flex: 1, color: '#000000', fontSize: 20, lineHeight: 24, fontWeight: '500', textAlign: 'center' },
   dayGroup: { gap: 5 },
   dayHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 },
   dayNumber: { width: 28, color: palette.muted, fontSize: 13, fontWeight: '700', textAlign: 'center' },

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { AppScreen, Money, PageHeading, Surface, TypeTag } from '@/components/budget/ui';
+import { AppScreen, HomeButton, Money, Surface, TypeTag } from '@/components/budget/ui';
 import { palette } from '@/components/budget/theme';
 import { FinancialItem, formatMoney, ITEM_LABELS } from '@/domain/budget';
 import { useBudget } from '@/providers/BudgetProvider';
@@ -31,7 +31,10 @@ export default function DebtScreen() {
 
   return (
     <AppScreen>
-      <PageHeading eyebrow="Personal debt" title="Debt overview" backToHome />
+      <View style={styles.pageHeader}>
+        <View style={styles.pageBackButton}><HomeButton /></View>
+        <Text style={styles.pageTitle}>Debt overview</Text>
+      </View>
       <Surface style={styles.totalCard}>
         <Text style={styles.totalLabel}>Included debt</Text>
         <Text style={styles.totalAmount}>{formatMoney(total, state.currency, state.locale)}</Text>
@@ -87,6 +90,9 @@ export default function DebtScreen() {
 
 const styles = StyleSheet.create({
   muted: { color: palette.muted, paddingTop: 30 },
+  pageHeader: { minHeight: 62, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  pageBackButton: { position: 'absolute', top: 0, bottom: 0, left: 0, justifyContent: 'center' },
+  pageTitle: { color: '#000000', fontSize: 24, lineHeight: 30, fontWeight: '700' },
   totalCard: { backgroundColor: palette.dark, borderColor: palette.dark, padding: 18, gap: 9 },
   totalLabel: { color: '#C4D4CA', fontSize: 12, fontWeight: '600' },
   totalAmount: { color: '#FFFFFF', fontSize: 32, lineHeight: 39, fontWeight: '700', fontVariant: ['tabular-nums'] },

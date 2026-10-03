@@ -27,7 +27,7 @@ export default function SettingsScreen() {
 
   return (
     <AppScreen>
-      <PageHeading eyebrow="Your preferences" title="Settings" backToHome />
+      <PageHeading title="Settings" backToHome centered />
       <Surface style={styles.profileCard}>
         <View style={styles.avatar}><Text style={styles.avatarText}>B</Text></View>
         <View style={styles.profileCopy}>

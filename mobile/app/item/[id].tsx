@@ -181,17 +181,16 @@ export default function ItemDetailScreen() {
 
   return (
     <AppScreen>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={[styles.backButton, isNew && styles.newBackButton]}>
+      <View style={[styles.header, styles.detailPageHeader, isNew && styles.newPlanHeader]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={[styles.backButton, isNew && styles.newBackButton, styles.detailPageBackButton]}>
           <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={palette.ink} size={19} />
         </Pressable>
-        <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>{isOccurrenceEdit ? 'THIS MONTH ONLY' : isNew ? 'BILLS & PLANS' : 'ITEM DETAILS'}</Text>
-          <Text numberOfLines={1} style={[styles.title, isNew && styles.newTitle]}>{isNew ? 'New plan' : pageTitle}</Text>
+        <View style={styles.detailPageHeaderCopy}>
+          <Text numberOfLines={1} style={styles.detailPageTitle}>{isNew ? 'New plan' : pageTitle}</Text>
           {isNew ? <Text style={styles.headerSubtitle}>Add a bill, subscription or recurring expense.</Text> : null}
         </View>
         {!isEditing ? (
-          <Pressable accessibilityRole="button" onPress={beginEdit} style={styles.editButton}>
+          <Pressable accessibilityRole="button" onPress={beginEdit} style={[styles.editButton, styles.detailPageEditButton]}>
             <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor="#FFFFFF" size={16} />
             <Text style={styles.editButtonText}>Edit</Text>
           </Pressable>
@@ -669,13 +668,15 @@ function ChoiceButton({ label, selected, onPress }: { label: string; selected: b
 const styles = StyleSheet.create({
   muted: { color: palette.muted, paddingTop: 30 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 54 },
+  detailPageHeader: { minHeight: 62, justifyContent: 'center', position: 'relative' },
+  detailPageBackButton: { position: 'absolute', left: 0, zIndex: 1 },
+  detailPageHeaderCopy: { position: 'absolute', left: 44, right: 44, alignItems: 'center', gap: 3 },
+  detailPageTitle: { color: '#000000', fontSize: 24, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
+  detailPageEditButton: { position: 'absolute', right: 0 },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderRadius: 8, borderWidth: 1, borderColor: palette.line },
   newBackButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.greenWash, borderWidth: 0 },
-  headerCopy: { flex: 1, minWidth: 0, gap: 3 },
-  eyebrow: { color: palette.green, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
-  title: { color: palette.ink, fontSize: 20, fontWeight: '700' },
-  newTitle: { color: '#000000', fontSize: 28, lineHeight: 34 },
-  headerSubtitle: { color: palette.muted, fontSize: 14 },
+  newPlanHeader: { minHeight: 68 },
+  headerSubtitle: { color: palette.muted, fontSize: 14, textAlign: 'center' },
   editButton: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: palette.green, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 7 },
   editButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   form: { gap: 16 },

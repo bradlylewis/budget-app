@@ -89,6 +89,17 @@ function createInitialState(locale: string, currency: string, timeZone: string):
     { id: 'fuel', name: 'Gas', type: 'fuel', amount: 58, currency: 'USD', startDate: dateInMonth(0, 1), recurrence: { frequency: 'weekly', dayOfWeek: 2 }, isActive: true },
     { id: 'mobile', name: 'Mobile plan', type: 'subscription', amount: 64, currency: 'USD', startDate: dateInMonth(0, 31), recurrence: { frequency: 'monthly', dayOfMonth: 31 }, isActive: true },
     { id: 'personal', name: 'Personal loan', type: 'personal_loan', amount: 172, currency: 'USD', startDate: dateInMonth(0, 27), recurrence: { frequency: 'monthly', dayOfMonth: 27 }, debt: { currentBalance: 3860, aprPercent: 11.2 }, isActive: true },
+    { id: 'music', name: 'Soundwave Music', type: 'subscription', amount: 10.99, currency: 'USD', startDate: dateInMonth(0, 4), recurrence: { frequency: 'monthly', dayOfMonth: 4 }, isActive: true },
+    { id: 'water', name: 'Water service', type: 'utility', amount: 64.25, currency: 'USD', startDate: dateInMonth(0, 14), recurrence: { frequency: 'monthly', dayOfMonth: 14 }, isActive: true },
+    { id: 'gas-utility', name: 'Natural gas', type: 'utility', amount: 82.4, currency: 'USD', startDate: dateInMonth(0, 20), recurrence: { frequency: 'monthly', dayOfMonth: 20 }, isActive: true },
+    { id: 'travel-card', name: 'Travel card', type: 'credit_card', amount: 95, currency: 'USD', startDate: dateInMonth(0, 9), recurrence: { frequency: 'monthly', dayOfMonth: 9 }, debt: { currentBalance: 3250, aprPercent: 22.9, creditLimit: 12000 }, isActive: true },
+    { id: 'student-loan', name: 'Student loan', type: 'personal_loan', amount: 210, currency: 'USD', startDate: dateInMonth(0, 5), recurrence: { frequency: 'monthly', dayOfMonth: 5 }, debt: { currentBalance: 18400, aprPercent: 5.5 }, isActive: true },
+    { id: 'motorcycle-loan', name: 'Motorcycle loan', type: 'auto_loan', amount: 185, currency: 'USD', startDate: dateInMonth(0, 24), recurrence: { frequency: 'monthly', dayOfMonth: 24 }, debt: { currentBalance: 6800, aprPercent: 7.2 }, isActive: true },
+    { id: 'rental-mortgage', name: 'Rental property loan', type: 'home_loan', amount: 1260, currency: 'USD', startDate: dateInMonth(0, 15), recurrence: { frequency: 'monthly', dayOfMonth: 15 }, debt: { currentBalance: 165000, aprPercent: 6.5 }, isActive: true },
+    { id: 'auto-insurance', name: 'Auto insurance', type: 'insurance', amount: 132, currency: 'USD', startDate: dateInMonth(0, 18), recurrence: { frequency: 'monthly', dayOfMonth: 18 }, isActive: true },
+    { id: 'home-insurance', name: 'Home insurance', type: 'insurance', amount: 96, currency: 'USD', startDate: dateInMonth(0, 10), recurrence: { frequency: 'monthly', dayOfMonth: 10 }, isActive: true },
+    { id: 'internet', name: 'Home internet', type: 'other_bill', amount: 79, currency: 'USD', startDate: dateInMonth(0, 22), recurrence: { frequency: 'monthly', dayOfMonth: 22 }, isActive: true },
+    { id: 'daycare', name: 'Childcare', type: 'other_bill', amount: 525, currency: 'USD', startDate: dateInMonth(0, 3), recurrence: { frequency: 'monthly', dayOfMonth: 3 }, isActive: true },
   ];
   const items = baseItems.map((item) => ({ ...item, currency }));
   const occurrences = items.flatMap((item) => occurrencesForHorizon(item));

@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   profileButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: palette.greenWash },
   profileInitial: { color: palette.ink, fontSize: 18, fontWeight: '700' },
   headerGroup: { gap: 0 },
-  subtitle: { color: '#000000', fontSize: 15 },
+  subtitle: { color: '#000000', fontSize: 15, opacity: 0.8 },
   pressed: { opacity: 0.82 },
   summaryCard: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: palette.dark, borderColor: palette.dark, borderRadius: 10, paddingVertical: 15, paddingHorizontal: 14 },
   balanceHalf: { flex: 1, justifyContent: 'center', gap: 5 },

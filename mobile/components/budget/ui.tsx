@@ -21,15 +21,15 @@ export function AppScreen({ children, scroll = true }: PropsWithChildren<{ scrol
   );
 }
 
-export function PageHeading({ eyebrow, title, trailing, backToHome = false, fontSizeOffset = 0, titleColor = palette.ink }: { eyebrow: string; title: string; trailing?: ReactNode; backToHome?: boolean; fontSizeOffset?: number; titleColor?: string }) {
+export function PageHeading({ eyebrow, title, trailing, backToHome = false, fontSizeOffset = 0, titleColor = palette.ink, centered = false }: { eyebrow?: string; title: string; trailing?: ReactNode; backToHome?: boolean; fontSizeOffset?: number; titleColor?: string; centered?: boolean }) {
   return (
-    <View style={styles.heading}>
-      {backToHome ? <HomeButton /> : null}
-      <View style={styles.headingCopy}>
-        <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
-        <Text style={[styles.title, { color: titleColor, fontSize: 28 + fontSizeOffset, lineHeight: 34 + fontSizeOffset }]}>{title}</Text>
+    <View style={[styles.heading, centered && styles.centeredHeading]}>
+      {backToHome ? centered ? <View style={styles.centeredBackButton}><HomeButton /></View> : <HomeButton /> : null}
+      <View style={[styles.headingCopy, centered && styles.centeredHeadingCopy]}>
+        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text> : null}
+        <Text style={[styles.title, centered && styles.centeredTitle, { color: centered ? '#000000' : titleColor, fontSize: centered ? 24 : 28 + fontSizeOffset, lineHeight: centered ? 30 : 34 + fontSizeOffset }]}>{title}</Text>
       </View>
-      {trailing}
+      {trailing ? centered ? <View style={styles.centeredTrailing}>{trailing}</View> : trailing : null}
     </View>
   );
 }
@@ -97,8 +97,13 @@ export function Rule() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.canvas },
   content: { paddingHorizontal: 19, paddingTop: 15, paddingBottom: 30, gap: 12 },
-  heading: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  heading: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'relative' },
   headingCopy: { flex: 1},
+  centeredHeading: { justifyContent: 'center' },
+  centeredHeadingCopy: { position: 'absolute', left: 46, right: 46, alignItems: 'center' },
+  centeredBackButton: { position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' },
+  centeredTrailing: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
+  centeredTitle: { textAlign: 'center' },
   homeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.greenWash, borderRadius: 18 },
   eyebrow: { color: palette.green, fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
   title: { color: palette.ink, fontSize: 28, lineHeight: 34, fontWeight: '700' },
