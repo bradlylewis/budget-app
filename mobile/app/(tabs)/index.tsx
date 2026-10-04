@@ -4,45 +4,11 @@ import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { AppScreen, Money, PageHeading, Surface } from '@/components/budget/ui';
+import { AppScreen, itemTypeIconBackgrounds, itemTypeIcons, Money, PageHeading, Surface } from '@/components/budget/ui';
 import { palette } from '@/components/budget/theme';
 import { getForecastRows } from '@/data/mockBudgetRepository';
-import { formatMoney, formatShortDate, itemIsIncome, ItemType } from '@/domain/budget';
+import { formatMoney, formatShortDate, itemIsIncome } from '@/domain/budget';
 import { useBudget } from '@/providers/BudgetProvider';
-
-const typeIcons = {
-  subscription: { ios: 'play.rectangle', android: 'subscriptions', web: 'subscriptions' },
-  utility: { ios: 'bolt', android: 'electrical_services', web: 'electrical_services' },
-  credit_card: { ios: 'creditcard', android: 'credit_card', web: 'credit_card' },
-  personal_loan: { ios: 'banknote', android: 'account_balance_wallet', web: 'account_balance_wallet' },
-  auto_loan: { ios: 'car', android: 'directions_car', web: 'directions_car' },
-  home_loan: { ios: 'house', android: 'home', web: 'home' },
-  insurance: { ios: 'shield.lefthalf.filled', android: 'shield', web: 'shield' },
-  other_bill: { ios: 'doc.text', android: 'receipt_long', web: 'receipt_long' },
-  groceries: { ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' },
-  fuel: { ios: 'fuelpump', android: 'local_gas_station', web: 'local_gas_station' },
-  discretionary: { ios: 'bag', android: 'shopping_bag', web: 'shopping_bag' },
-  other_expense: { ios: 'creditcard', android: 'payments', web: 'payments' },
-  paycheck: { ios: 'dollarsign.circle', android: 'payments', web: 'payments' },
-  other_income: { ios: 'arrow.down.left.circle', android: 'south_west', web: 'south_west' },
-} as const satisfies Record<ItemType, { ios: string; android: string; web: string }>;
-
-const typeIconBackgrounds = {
-  subscription: '#E6EFF2',
-  utility: palette.coralWash,
-  credit_card: '#E8EEF3',
-  personal_loan: '#E9F0E6',
-  auto_loan: palette.greenWash,
-  home_loan: '#E4EFEA',
-  insurance: '#EEF1E3',
-  other_bill: '#EEF0ED',
-  groceries: '#EAF2DF',
-  fuel: '#F4EFDF',
-  discretionary: '#F0EAE4',
-  other_expense: palette.coralWash,
-  paycheck: '#E3F0E5',
-  other_income: '#E4EFF0',
-} as const satisfies Record<ItemType, string>;
 
 type SymbolName = ComponentProps<typeof SymbolView>['name'];
 
@@ -206,8 +172,8 @@ export default function HomeScreen() {
           const overdue = date < account.asOfDate;
           return (
             <Pressable key={occurrence.id} onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id, occurrence: occurrence.id } })} style={styles.upcomingRow}>
-              <View style={[styles.upcomingIcon, { backgroundColor: typeIconBackgrounds[item.type] }]}>
-                <SymbolView name={typeIcons[item.type]} tintColor={palette.ink} size={19} />
+              <View style={[styles.upcomingIcon, { backgroundColor: itemTypeIconBackgrounds[item.type] }]}>
+                <SymbolView name={itemTypeIcons[item.type]} tintColor={palette.ink} size={19} />
               </View>
               <View style={styles.upcomingCopy}>
                 <View style={styles.upcomingTitleRow}>

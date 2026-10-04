@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AppScreen, Money, PageHeading, Surface, TypeTag } from '@/components/budget/ui';
+import { AppScreen, itemTypeIconBackgrounds, itemTypeIcons, Money, PageHeading, Surface, TypeTag } from '@/components/budget/ui';
 import { palette, radii } from '@/components/budget/theme';
 import { useBudget } from '@/providers/BudgetProvider';
 import { FinancialItem, ITEM_GROUPS, ITEM_LABELS, ItemType } from '@/domain/budget';
@@ -134,6 +134,9 @@ export default function BillsScreen() {
                     style={({ pressed }) => [styles.billPressable, pressed && styles.pressed]}
                   >
                     <Surface style={styles.billRow}>
+                      <View style={[styles.billIcon, { backgroundColor: itemTypeIconBackgrounds[item.type] }]}>
+                        <SymbolView name={itemTypeIcons[item.type]} tintColor={palette.ink} size={19} />
+                      </View>
                       <View style={styles.billMain}>
                         <View style={styles.billTitleLine}>
                           <Text numberOfLines={1} style={styles.billName}>{item.name}</Text>
@@ -181,7 +184,8 @@ const styles = StyleSheet.create({
   list: { gap: 6 },
   billPressable: { borderRadius: radii.medium },
   pressed: { opacity: 0.78 },
-  billRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 9 },
+  billRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 11, paddingVertical: 9 },
+  billIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   billMain: { flex: 1, gap: 5 },
   billTitleLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   billName: { flex: 1, color: palette.ink, fontSize: 14, fontWeight: '700' },
