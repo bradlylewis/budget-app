@@ -89,11 +89,6 @@ export default function BillsScreen() {
         }
       />
 
-      <View style={styles.summaryRow}>
-        <Text style={styles.summaryCount}>{bills.length} active plans</Text>
-        <Text style={styles.summaryHint}>Bills and recurring expenses</Text>
-      </View>
-
       <View style={styles.searchBox}>
         <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.muted} size={18} />
         <TextInput
@@ -171,9 +166,6 @@ export default function BillsScreen() {
 const styles = StyleSheet.create({
   loading: { color: palette.muted, paddingTop: 30 },
   addButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.green, borderRadius: radii.small },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  summaryCount: { color: palette.ink, fontSize: 14, fontWeight: '700' },
-  summaryHint: { color: palette.muted, fontSize: 11 },
   searchBox: { height: 47, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radii.small, backgroundColor: '#FFFFFF', paddingHorizontal: 13, borderWidth: 1, borderColor: palette.line },
   searchInput: { flex: 1, color: palette.ink, fontSize: 14, height: '100%' },
   filters: { flexDirection: 'row', gap: 7 },
