@@ -89,13 +89,13 @@ export function SectionTitle({ title, detail }: { title: string; detail?: string
   );
 }
 
-export function TypeTag({ label, tone = 'green', size = 'default' }: { label: string; tone?: 'green' | 'coral' | 'gold'; size?: 'small' | 'default' }) {
+export function TypeTag({ label, tone = 'green', size = 'default', backgroundColor, textColor }: { label: string; tone?: 'green' | 'coral' | 'gold'; size?: 'small' | 'default'; backgroundColor?: string; textColor?: string }) {
   const tones = {
     green: [palette.greenWash, palette.green],
     coral: [palette.coralWash, palette.coral],
     gold: [palette.goldWash, palette.gold],
   } as const;
-  return <Text style={[styles.typeTag, size === 'small' && styles.smallTypeTag, { backgroundColor: tones[tone][0], color: tones[tone][1] }]}>{label}</Text>;
+  return <Text style={[styles.typeTag, size === 'small' && styles.smallTypeTag, { backgroundColor: backgroundColor ?? tones[tone][0], color: textColor ?? tones[tone][1] }]}>{label}</Text>;
 }
 
 export function Money({ amount, currency = 'USD', locale = 'en-US', style, signed = false }: {

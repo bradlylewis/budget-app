@@ -12,6 +12,22 @@ type Filter = 'All' | 'Loans' | 'Subscriptions' | 'Utilities' | 'Expenses';
 
 const filters: Filter[] = ['All', 'Loans', 'Subscriptions', 'Utilities', 'Expenses'];
 const categoryOrder = ['Loans & cards', 'Subscriptions', 'Utilities', 'Insurance', 'Food', 'Transport', 'Personal spending', 'Other expenses', 'Other bills'];
+const badgeTextColors: Record<ItemType, string> = {
+  subscription: '#526B78',
+  utility: palette.coral,
+  credit_card: '#526B78',
+  personal_loan: palette.green,
+  auto_loan: palette.green,
+  home_loan: palette.green,
+  insurance: palette.green,
+  other_bill: palette.muted,
+  groceries: palette.green,
+  fuel: '#806A42',
+  discretionary: '#76624D',
+  other_expense: palette.coral,
+  paycheck: palette.green,
+  other_income: '#526B78',
+};
 
 function categoryFor(type: ItemType) {
   if (['personal_loan', 'auto_loan', 'home_loan', 'credit_card'].includes(type)) return 'Loans & cards';
@@ -126,7 +142,7 @@ export default function BillsScreen() {
             ) : null}
             <View style={styles.list}>
               {section.items.map((item) => {
-                const tone = item.type === 'utility' || item.type === 'fuel' ? 'coral' : ['auto_loan', 'home_loan', 'personal_loan', 'credit_card'].includes(item.type) ? 'gold' : 'green';
+                const tone = ['utility', 'fuel', 'credit_card'].includes(item.type) ? 'coral' : 'green';
                 return (
                   <Pressable
                     key={item.id}
@@ -143,7 +159,7 @@ export default function BillsScreen() {
                           <Money amount={item.amount} currency={item.currency} style={styles.amount} />
                         </View>
                         <View style={styles.billMeta}>
-                          <TypeTag label={ITEM_LABELS[item.type]} tone={tone} size="small" />
+                          <TypeTag label={ITEM_LABELS[item.type]} tone={tone} size="small" backgroundColor={itemTypeIconBackgrounds[item.type]} textColor={badgeTextColors[item.type]} />
                           <Text numberOfLines={1} style={styles.metaText}>{recurrenceLabel(item)}</Text>
                         </View>
                       </View>
