@@ -140,7 +140,7 @@ export default function BillsScreen() {
                           <Money amount={item.amount} currency={item.currency} style={styles.amount} />
                         </View>
                         <View style={styles.billMeta}>
-                          <TypeTag label={ITEM_LABELS[item.type]} tone={tone} />
+                          <TypeTag label={ITEM_LABELS[item.type]} tone={tone} size="small" />
                           <Text numberOfLines={1} style={styles.metaText}>{recurrenceLabel(item)}</Text>
                         </View>
                       </View>
@@ -176,15 +176,15 @@ const styles = StyleSheet.create({
   sections: { gap: 15 },
   categorySection: { gap: 7 },
   categoryHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2 },
-  categoryTitle: { color: palette.ink, fontSize: 14, fontWeight: '700' },
-  categoryCount: { color: palette.muted, fontSize: 10, fontWeight: '600' },
+  categoryTitle: { color: palette.ink, fontSize: 16, fontWeight: '700' },
+  categoryCount: { color: palette.muted, fontSize: 12, fontWeight: '600' },
   list: { gap: 6 },
   billPressable: { borderRadius: radii.medium },
   pressed: { opacity: 0.78 },
   billRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 9 },
   billMain: { flex: 1, gap: 5 },
   billTitleLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  billName: { flex: 1, color: palette.ink, fontSize: 15, fontWeight: '700' },
+  billName: { flex: 1, color: palette.ink, fontSize: 14, fontWeight: '700' },
   amount: { fontSize: 13 },
   billMeta: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   metaText: { color: palette.muted, fontSize: 10 },
